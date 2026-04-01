@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Othman Benhalima – TNA Consulting</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00d4ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Othman B.">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #050d1a;
+    --card: #0f2035;
+    --accent: #00d4ff;
+    --accent2: #7b5ea7;
+    --nfc: #00e676;
+    --text: #e8f0fe;
+    --muted: #6b8aad;
+    --border: rgba(0,212,255,0.12);
+    --glow: 0 0 40px rgba(0,212,255,0.15);
+  }
+
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: gridScroll 20s linear infinite;
+    pointer-events: none; z-index: 0;
+  }
+  @keyframes gridScroll { 0%{transform:translateY(0)} 100%{transform:translateY(40px)} }
+
+  body::after {
+    content: ''; position: fixed; top: -200px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,212,255,0.07) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+    animation: pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.6} 50%{opacity:1} }
+
+  .app {
+    position: relative; z-index: 1; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 24px 16px 40px; max-width: 420px; margin: 0 auto;
+  }
+
+  /* Topbar */
+  .topbar {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 22px; opacity: 0; animation: fadeUp 0.6s ease forwards;
+  }
+  .event-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(0,212,255,0.08); border: 1px solid var(--border);
+    border-radius: 20px; padding: 6px 14px;
+    font-size: 11px; font-family: 'Syne', sans-serif; font-weight: 600;
+    letter-spacing: 0.08em; color: var(--accent); text-transform: uppercase;
+  }
+  .dot-live { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; animation: blink 1.5s ease infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+  .logo-tna { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; letter-spacing: 0.1em; color: var(--text); opacity: 0.7; }
+
+  /* Card */
+  .card {
+    width: 100%;
+    background: linear-gradient(145deg, #0f2035 0%, #091525 100%);
+    border: 1px solid var(--border); border-radius: 24px; padding: 26px 22px;
+    box-shadow: var(--glow), 0 24px 64px rgba(0,0,0,0.4);
+    position: relative; overflow: hidden;
+    opacity: 0; animation: fadeUp 0.6s ease 0.3s forwards;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+    border-radius: 24px 24px 0 0;
+  }
+  .card-corner  { position: absolute; bottom: -30px; right: -30px; width: 140px; height: 140px; border: 1px solid rgba(0,212,255,0.08); border-radius: 50%; }
+  .card-corner2 { position: absolute; bottom: -60px; right: -60px; width: 200px; height: 200px; border: 1px solid rgba(0,212,255,0.04); border-radius: 50%; }
+
+  .avatar-row { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+  .avatar {
+    width: 66px; height: 66px; border-radius: 17px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 23px; color: #fff;
+    flex-shrink: 0; letter-spacing: -1px;
+    box-shadow: 0 0 0 1px rgba(0,212,255,0.2), 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .name-block h1 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; line-height: 1.1; color: #fff; letter-spacing: -0.02em; }
+  .title-tag {
+    display: inline-block; margin-top: 6px;
+    font-size: 10px; font-family: 'Syne', sans-serif; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--accent); background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.2); border-radius: 6px; padding: 3px 9px;
+  }
+
+  .company-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.1); border-radius: 12px; margin-bottom: 18px;
+  }
+  .company-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; color: var(--text); letter-spacing: 0.04em; }
+
+  .contacts { display: flex; flex-direction: column; gap: 7px; }
+  .contact-item {
+    display: flex; align-items: center; gap: 11px; padding: 10px 12px;
+    border-radius: 11px; border: 1px solid transparent;
+    text-decoration: none; color: var(--text);
+    transition: all 0.2s ease; cursor: pointer; background: rgba(255,255,255,0.02);
+  }
+  .contact-item:hover, .contact-item:active { background: rgba(0,212,255,0.06); border-color: rgba(0,212,255,0.2); transform: translateX(3px); }
+  .contact-icon { width: 33px; height: 33px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .ic-phone { background: rgba(0,212,255,0.12); }
+  .ic-email { background: rgba(123,94,167,0.2); }
+  .ic-web   { background: rgba(240,192,64,0.12); }
+  .ic-li    { background: rgba(10,102,194,0.2); }
+  .contact-text { flex: 1; min-width: 0; }
+  .contact-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 500; }
+  .contact-value { font-size: 12.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .contact-arrow { color: var(--muted); font-size: 12px; }
+
+  .divider {
+    display: flex; align-items: center; gap: 10px; margin: 16px 0 0;
+    color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600;
+  }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* QR Section — visible by default */
+  .qr-section {
+    width: 100%;
+    background: linear-gradient(145deg, #0f2035 0%, #091525 100%);
+    border: 1px solid var(--border); border-radius: 24px; padding: 22px;
+    margin-top: 0; margin-bottom: 14px; text-align: center;
+    box-shadow: var(--glow), 0 12px 40px rgba(0,0,0,0.3);
+    opacity: 0; animation: fadeUp 0.6s ease 0.15s forwards;
+    position: relative; overflow: hidden;
+  }
+  .qr-section::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent2), var(--accent), transparent);
+  }
+  .qr-label { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; color: var(--text); margin-bottom: 3px; }
+  .qr-sub   { font-size: 11px; color: var(--muted); margin-bottom: 14px; }
+  .qr-wrapper {
+    background: #fff; border-radius: 14px; padding: 13px;
+    display: inline-block;
+    box-shadow: 0 0 0 4px rgba(0,212,255,0.15), 0 8px 32px rgba(0,0,0,0.3);
+  }
+  #qrcode canvas, #qrcode img { border-radius: 7px; display: block; }
+
+  /* Actions */
+  .actions {
+    display: flex; flex-direction: column; gap: 10px;
+    width: 100%; margin-top: 14px;
+    opacity: 0; animation: fadeUp 0.6s ease 0.45s forwards;
+  }
+
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; padding: 15px; border-radius: 14px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px;
+    letter-spacing: 0.05em; border: none; cursor: pointer; text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .btn-nfc {
+    background: linear-gradient(135deg, rgba(0,230,118,0.12), rgba(0,230,118,0.04));
+    border: 1px solid rgba(0,230,118,0.3);
+    color: var(--nfc); position: relative; overflow: hidden;
+  }
+  .btn-nfc::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at center, rgba(0,230,118,0.08) 0%, transparent 70%);
+    animation: nfcGlow 2.5s ease-in-out infinite;
+  }
+  @keyframes nfcGlow { 0%,100%{opacity:0} 50%{opacity:1} }
+  .btn-nfc:hover { background: linear-gradient(135deg, rgba(0,230,118,0.2), rgba(0,230,118,0.08)); transform: translateY(-2px); }
+  .btn-nfc:active { transform: scale(0.98); }
+  .btn-nfc.nfc-on { border-color: var(--nfc); box-shadow: 0 0 24px rgba(0,230,118,0.25); }
+
+  .nfc-ring {
+    position: relative; width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nfc-ring-wave {
+    position: absolute; border: 1.5px solid var(--nfc);
+    border-radius: 50%; opacity: 0;
+  }
+  .nfc-ring-wave:nth-child(1) { width: 100%; height: 100%; animation: ring 2s ease-out 0s infinite; }
+  .nfc-ring-wave:nth-child(2) { width: 160%; height: 160%; animation: ring 2s ease-out 0.5s infinite; }
+  .nfc-ring-wave:nth-child(3) { width: 220%; height: 220%; animation: ring 2s ease-out 1s infinite; }
+  @keyframes ring { 0%{opacity:0.8;transform:scale(0.5)} 100%{opacity:0;transform:scale(1)} }
+  .nfc-core { width: 8px; height: 8px; background: var(--nfc); border-radius: 50%; z-index: 1; }
+
+  /* NFC Status */
+  .nfc-status {
+    display: none; align-items: center; gap: 8px;
+    padding: 10px 14px;
+    background: rgba(0,230,118,0.06); border: 1px solid rgba(0,230,118,0.2);
+    border-radius: 10px; font-size: 12px; color: var(--nfc);
+    font-family: 'Syne', sans-serif; font-weight: 600;
+  }
+  .nfc-status.show { display: flex; }
+  .status-dot { width: 7px; height: 7px; background: var(--nfc); border-radius: 50%; animation: blink 1s ease infinite; }
+
+  /* Footer */
+  .footer {
+    margin-top: 22px; text-align: center; font-size: 10px; color: var(--muted);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    opacity: 0; animation: fadeUp 0.6s ease 0.6s forwards;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 32px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #0f2035; border: 1px solid var(--accent);
+    border-radius: 12px; padding: 12px 20px;
+    font-size: 13px; color: var(--accent);
+    font-family: 'Syne', sans-serif; font-weight: 600;
+    z-index: 200; transition: transform 0.3s ease; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="event-badge"><span class="dot-live"></span>GITEX 2026</div>
+    <div class="logo-tna">TNA</div>
+  </div>
+
+  <!-- QR Code en haut -->
+  <div class="qr-section">
+    <div class="qr-label">📲 Scannez pour sauvegarder mon contact</div>
+    <div class="qr-sub">Compatible iPhone & Android</div>
+    <div class="qr-wrapper">
+      <div id="qrcode"></div>
+    </div>
+  </div>
+
+  <!-- Card -->
+  <div class="card">
+    <div class="card-corner"></div><div class="card-corner2"></div>
+
+    <div class="avatar-row">
+      <div class="avatar">OB</div>
+      <div class="name-block">
+        <h1>Othman<br>Benhalima</h1>
+        <span class="title-tag">COO – Chief Operating Officer</span>
+      </div>
+    </div>
+
+    <div class="company-row">
+      <span style="font-size:16px">🏢</span>
+      <span class="company-name">TNA Consulting</span>
+    </div>
+
+    <div class="contacts">
+      <a class="contact-item" href="tel:+212604940500">
+        <div class="contact-icon ic-phone">📞</div>
+        <div class="contact-text">
+          <div class="contact-label">Téléphone</div>
+          <div class="contact-value">+212 6 04 94 05 00</div>
+        </div>
+        <span class="contact-arrow">›</span>
+      </a>
+      <a class="contact-item" href="mailto:o.benhalima@tnaconsulting.net">
+        <div class="contact-icon ic-email">✉️</div>
+        <div class="contact-text">
+          <div class="contact-label">Email</div>
+          <div class="contact-value">o.benhalima@tnaconsulting.net</div>
+        </div>
+        <span class="contact-arrow">›</span>
+      </a>
+      <a class="contact-item" href="https://www.tnaconsulting.net" target="_blank">
+        <div class="contact-icon ic-web">🌐</div>
+        <div class="contact-text">
+          <div class="contact-label">Site Web</div>
+          <div class="contact-value">www.tnaconsulting.net</div>
+        </div>
+        <span class="contact-arrow">›</span>
+      </a>
+      <a class="contact-item" href="https://www.linkedin.com/in/othmanbenhalima" target="_blank">
+        <div class="contact-icon ic-li">💼</div>
+        <div class="contact-text">
+          <div class="contact-label">LinkedIn</div>
+          <div class="contact-value">in/othmanbenhalima</div>
+        </div>
+        <span class="contact-arrow">›</span>
+      </a>
+    </div>
+
+    <div class="divider">Partager</div>
+  </div>
+
+  <!-- Actions -->
+  <div class="actions">
+
+    <div class="nfc-status" id="nfcStatus">
+      <span class="status-dot"></span>
+      <span id="nfcStatusText">En attente d'un appareil NFC...</span>
+    </div>
+
+    <button class="btn btn-nfc" id="nfcBtn" onclick="toggleNFC()">
+      <div class="nfc-ring">
+        <div class="nfc-ring-wave"></div>
+        <div class="nfc-ring-wave"></div>
+        <div class="nfc-ring-wave"></div>
+        <div class="nfc-core"></div>
+      </div>
+      <span id="nfcBtnText">Activer le partage NFC</span>
+    </button>
+
+  </div>
+
+  <div class="footer">Carte digitale · GITEX 2026</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const vcard = `BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Othman Benhalima\r\nN:Benhalima;Othman;;;\r\nORG:TNA Consulting\r\nTITLE:COO - Chief Operating Officer\r\nTEL;TYPE=CELL:+212604940500\r\nEMAIL:o.benhalima@tnaconsulting.net\r\nURL:https://www.tnaconsulting.net\r\nX-SOCIALPROFILE;type=linkedin:https://www.linkedin.com/in/othmanbenhalima\r\nEND:VCARD`;
+
+  // QR on load
+  window.addEventListener('load', () => {
+    new QRCode(document.getElementById('qrcode'), {
+      text: vcard, width: 200, height: 200,
+      colorDark: '#050d1a', colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  });
+
+  // ── NFC ──────────────────────────────────────────
+  let nfcActive = false;
+  let nfcAbort = null;
+
+  async function toggleNFC() {
+    nfcActive ? stopNFC() : await startNFC();
+  }
+
+  async function startNFC() {
+    if (!('NDEFReader' in window)) {
+      showToast('⚠️ NFC nécessite Chrome Android avec NFC activé');
+      return;
+    }
+    try {
+      nfcAbort = new AbortController();
+      const ndef = new NDEFReader();
+
+      // Write vCard to any tapping device
+      await ndef.write({
+        records: [{
+          recordType: "mime",
+          mediaType: "text/vcard",
+          data: new TextEncoder().encode(vcard)
+        }]
+      }, { signal: nfcAbort.signal, overwrite: true });
+
+      // Keep writing on subsequent taps
+      ndef.addEventListener('reading', async () => {
+        try {
+          await ndef.write({
+            records: [{
+              recordType: "mime",
+              mediaType: "text/vcard",
+              data: new TextEncoder().encode(vcard)
+            }]
+          });
+          showToast('✅ Contact transmis via NFC !');
+        } catch(e) {}
+      });
+
+      nfcActive = true;
+      document.getElementById('nfcBtn').classList.add('nfc-on');
+      document.getElementById('nfcBtnText').textContent = 'NFC actif — Tapez les téléphones';
+      document.getElementById('nfcStatus').classList.add('show');
+      document.getElementById('nfcStatusText').textContent = 'Approchez un téléphone Android...';
+
+    } catch(err) {
+      const msgs = {
+        NotAllowedError: '🔒 Autorisez le NFC dans les paramètres du navigateur',
+        NotSupportedError: '⚠️ NFC non disponible sur cet appareil',
+        NotReadableError:  '⚠️ Activez le NFC dans les paramètres Android'
+      };
+      showToast(msgs[err.name] || '❌ Erreur : ' + err.message);
+    }
+  }
+
+  function stopNFC() {
+    nfcAbort?.abort();
+    nfcAbort = null;
+    nfcActive = false;
+    document.getElementById('nfcBtn').classList.remove('nfc-on');
+    document.getElementById('nfcBtnText').textContent = 'Activer le partage NFC';
+    document.getElementById('nfcStatus').classList.remove('show');
+    showToast('NFC désactivé');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // Register Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+
+  // Copy on long press / right click
+  document.querySelectorAll('.contact-item').forEach(el => {
+    el.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      const val = el.querySelector('.contact-value')?.textContent;
+      if (val) navigator.clipboard.writeText(val).then(() => showToast('✅ Copié : ' + val));
+    });
+  });
+</script>
+</body>
+</html>
